@@ -2126,10 +2126,16 @@ export default class Agents extends View {
     const corgi = image("mods/hardr-brand/logo.png").size(24).flex_none();
     const mono = "JetBrains Mono";
 
+    // Local edit: the sidebar's footer is gone, so this block meets the sidebar's rounded bottom corners. Nothing
+    // here is clipped to them: stop the floor where the curve has come within 3px of its edge.
+    const side = (function find(n) { if (n?.id === "sidebar") return n; for (const c of n?.children ?? []) { const f = find(c); if (f) return f; } return null; })(layout());
+    const r = Math.max(0, (side?.radius ?? 0) - (side?.border?.width ?? 0));
+    const cornerGap = r > 3 ? Math.ceil(r - Math.sqrt(r * r - (r - 3) * (r - 3))) : 0; // 9px for a 19px corner
     return v_flex()
       .id("farm-root")
       .size_full()
       .min_h(0)
+      .pb(cornerGap)
       .bg(t.chrome)
       .border_t(1)
       .border_color(t.border)

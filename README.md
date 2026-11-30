@@ -30,7 +30,7 @@ Hardr nació como una versión modificada de [Pixel HQ](https://github.com/bnhan
 Esta carpeta es un `~/.config/herdr-app` completo, con mis atajos y otros layouts. Para usar solo Hardr en tu propia configuración, copia:
 
 ```sh
-git clone https://github.com/armany-ai/herdr-app-config.git /tmp/hardr
+git clone https://codeberg.org/armany/hardr.git /tmp/hardr
 cd /tmp/hardr
 cp -r mods/hardr-* ~/.config/herdr-app/mods/
 cp layouts/hardr.json layouts/hardr.png ~/.config/herdr-app/layouts/

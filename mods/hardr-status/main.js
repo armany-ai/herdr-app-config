@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, focused, agents, theme, run, window, keys, setBadge, openOverlay, shared, setShared, appHome, exec, checking, settings, readTextFile, writeTextFile } from "herdr";
+import { spaces, panes, focused, agents, theme, run, window, keys, setBadge, openOverlay, shared, setShared, appHome, exec, checking, settings, readTextFile, writeTextFile, updates } from "herdr";
 // Pastel status colors are tuned for dark glass. Under a light theme (dark text) they darken
 // so labels stay readable; lightTheme() is how a mod tells which look is showing.
 const lightTheme = (t) => {
@@ -416,6 +416,22 @@ export default class WorkspaceStatus extends View {
         chip(h_flex().id("palette"), t)
           .on_click(() => run("app.palette"))
           .child(this.hint(t).replace("  commands", " COMMANDS").replace(/^commands$/, "COMMANDS"))
+      )
+      // Local edit: Add machine and Settings live here, moved from the sidebar's footer.
+      .child(
+        chip(h_flex(), t).id("btn-machine").gap(6)
+          .tooltip("Add a machine")
+          .on_click(() => run("mod.open", { name: "machine-add" }))
+          .child(svg("mods/hardr-brand/plus.svg").size(12).flex_none())
+          .child("MACHINE")
+      )
+      .child(
+        chip(h_flex(), t).id("btn-settings").gap(6)
+          .tooltip(updates()?.app?.ready ? "Settings · an update is ready" : "Settings")
+          .on_click(() => run("app.settings"))
+          .child(svg("mods/hardr-brand/settings.svg").size(12).flex_none())
+          .child("SETTINGS")
+          .when(Boolean(updates()?.app?.ready), el => el.child(div().size(6).flex_none().bg(t.accent)))
       );
   }
 }
