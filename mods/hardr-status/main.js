@@ -224,7 +224,7 @@ export default class WorkspaceStatus extends View {
     }
     const label = (icon, text) => h_flex().gap(6).items_center().child(svg(`mods/hardr-status/${icon}.svg`).size(13)).child(text.toUpperCase());
     const pill = (color, text) => h_flex().gap(6).items_center().child(div().size(6).bg(color)).child(text.toUpperCase());
-    return h_flex().size_full().px(8).gap(14).items_center().font_family(MONO).text_size(11).text_color(t.muted)
+    return h_flex().size_full().gap(14).items_center().font_family(MONO).text_size(11).text_color(t.muted)
       .child(div().font_bold().text_size(11).text_color(ink(t, "#b4befe")).child("HARDR"))
       .child(label(space?.machine ? "server" : "monitor", space?.machine ?? "This computer"))
       .when(Boolean(currentBranch), el => el.child(label("branch", currentBranch)))

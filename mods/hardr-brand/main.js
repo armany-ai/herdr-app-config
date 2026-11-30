@@ -62,15 +62,13 @@ export default class WorkspaceChrome extends View {
           .when(Boolean(updates().app.ready), el => el.child(collapsed ? ready.absolute().top(3).right(4) : ready)))
         .child(row("machine", "mods/hardr-brand/plus.svg", "Add machine", () => run("mod.open", { name: "machine-add" })));
     }
-    const logo = image("mods/hardr-brand/logo.png").size(34).flex_none();
     return h_flex().size_full().bg(t.chrome).rounded_t(innerRadius()).pl(collapsed ? 6 : 14).pr(10).gap(4).items_center().text_size(13.5)
       .when(window()?.platform === "macos" && !window()?.fullscreen && !collapsed, el => el.pl(76))
-      .when(!collapsed, el => el.child(h_flex().flex_1().gap(9).items_center().cursor_pointer()
+      // Local edit: the title shrinks (and truncates) so a narrow sidebar never pushes the buttons past its edge.
+      .when(!collapsed, el => el.child(h_flex().flex_1().min_w(0).overflow_hidden().gap(9).items_center().cursor_pointer()
         .tooltip("Hardr - Click to test pixel notification")
         .on_click(() => notify({ title: "HARDR", body: "Pixel art toast notification online!", level: "success" }))
-        .child(logo)
-        .child(v_flex().gap(0).child(div().font_family(MONO).font_bold().text_size(13).text_color(t.foreground).child("HARDR"))
-          .child(div().font_family(MONO).font_bold().text_size(9.5).text_color(t.dim).child("ENGINEERING FLOOR")))))
+        .child(div().flex_1().min_w(0).truncate().font_family(MONO).font_bold().text_size(13).text_color(t.foreground).child("HARDR"))))
       .when(!collapsed, el => el.child(this.button("hotkeys", svg("mods/hardr-brand/keyboard.svg").size(15).text_color(t.muted), () => run("mod.open", { name: "hardr-hotkeys" }))))
       .when(!collapsed, el => el.child(this.button("search", svg("mods/hardr-brand/search.svg").size(15).text_color(t.muted), () => run("mod.open", { name: "picker" }))))
       .when(!(collapsed && window()?.platform === "macos"), el => el.child(this.button("sidebar-toggle", svg("mods/hardr-brand/sidebar.svg").size(15).text_color(t.muted), toggleSidebar)));

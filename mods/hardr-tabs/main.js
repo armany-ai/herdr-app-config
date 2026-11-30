@@ -253,7 +253,7 @@ export default class Tabs extends View {
     // Old saved rails and a dragged-narrow sidebar can be smaller than the window buttons.
     const lightsPadding = w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen && root?.traffic_lights
       ? Math.max(10, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
-      : 8;
+      : 0; // Local edit: the layout's 10px gaps are the only margins
     const panel = find(root, "panel"), body = find(root, "panel-body");
     const enabled = shared("workspace.panels") ?? ["files", "changes"];
     this.syncPanel(space, panel, body, enabled);
@@ -275,7 +275,7 @@ export default class Tabs extends View {
       .on_mouse_down("left", stop)
       .on_click(open)
       .child(text);
-    return h_flex().size_full().min_w(0).pt(8).pr(8).pl(lightsPadding).gap(3).items_start()
+    return h_flex().size_full().min_w(0).pl(lightsPadding).gap(3).items_start()
       .on_window_mouse_move((e, cx) => this.dragMove(e, cx))
       .on_window_mouse_up("left", (_e, cx) => this.dragEnd(cx))
       .on_scroll_wheel(e => this.wheel(e))

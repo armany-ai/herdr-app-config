@@ -79,7 +79,7 @@
             "mod": "hardr-tabs"
           },
           "size": {
-            "px": 36
+            "px": 28
           },
           "radius": 0,
           "window_drag": true
@@ -114,11 +114,11 @@
                     "color": "#ffffff30"
                   },
                   "focus": {
-                    "width": 1,
+                    "width": 2,
                     "color": "#926eba"
                   },
                   "radius": 20,
-                  "gap": 8,
+                  "gap": 10,
                   "lone": true
                 }
               }
@@ -157,8 +157,8 @@
               "hidden": true
             }
           ],
-          "padding": 8,
-          "gap": 8
+          "padding": 0,
+          "gap": 10
         },
         {
           "id": "status",
@@ -171,7 +171,7 @@
           }
         }
       ],
-      "gap": 8,
+      "gap": 10,
       "resizable": false
     }
   ],
@@ -182,7 +182,7 @@
     ],
     "angle": 160
   },
-  "padding": 8,
+  "padding": 10,
   "colors": {
     "accent": "#926eba",
     "chrome": "#2227302a",
@@ -199,7 +199,7 @@
     14
   ],
   "terminal_opacity": 0,
-  "gap": 8,
+  "gap": 10,
   "divider": {
     "width": 0,
     "color": "#00000000"
