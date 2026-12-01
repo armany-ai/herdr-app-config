@@ -1527,8 +1527,6 @@ export default class Agents extends View {
     for (const s of [...this.settled]) if (!live.has(s)) { this.settled.delete(s); settleDirty = true; }
     if (settleDirty) { try { localStorage.setItem("settled", JSON.stringify([...this.settled])); } catch { /* storage full: retry next render */ } }
     const settledCount = list.filter((a) => this.settled.has(a.address)).length;
-    const settledBySpace = new Map();
-    for (const a of list) if (this.settled.has(a.address)) settledBySpace.set(a.space, (settledBySpace.get(a.space) ?? 0) + 1);
     list = list.filter((a) => !this.settled.has(a.address));
     this.listed = new Map(list.map((a) => [a.address, a.status]));
     const all = terminals();
@@ -1542,10 +1540,8 @@ export default class Agents extends View {
     // it, it gets no row of its own, unless it's pinned.
     const nested = new Set(collapsed ? [] : list.flatMap((a) => this.tree(all, a.address).map((s) => s.t.address)));
     list = list.filter((a) => a.pinned || !nested.has(a.address));
-    // Each floor is its own office: only the agents of the shown space sit here.
-    const activeId = spaces().find((x) => x.active)?.id;
-    const settledFloor = activeId ? (settledBySpace.get(activeId) ?? 0) : settledCount;
-    if (activeId) list = list.filter((a) => a.space === activeId);
+    // Local edit: one office for every space: everyone you work with sits here, whichever space is shown.
+    const settledFloor = settledCount;
     const tabCounts = new Map();
     for (const a of list) tabCounts.set(a.tab, (tabCounts.get(a.tab) ?? 0) + 1);
     const byPriority = sort.id === "priority";
@@ -2141,7 +2137,7 @@ export default class Agents extends View {
       .border_color(t.border)
       .text_size(13)
       .when(!collapsed, (el) =>
-        el.child(div().px(10).pt(10).pb(2).flex_none().child(
+        el.child(div().px(10).py(10).flex_none().child(
           div().relative().h(30).w_full().child(div().absolute().left(2).right(2).bottom(-2).h(2).bg("#11111b"))
             .children(frame("#45475a", "#181825"))
             .child(h_flex().size_full().px(10).gap(8).items_center().justify_between()
