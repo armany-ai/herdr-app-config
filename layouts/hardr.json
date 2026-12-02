@@ -110,7 +110,7 @@
                     "angle": 160
                   },
                   "border": {
-                    "width": 1,
+                    "width": 2,
                     "color": "#ffffff30"
                   },
                   "focus": {
