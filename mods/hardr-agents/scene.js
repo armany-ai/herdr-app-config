@@ -4,7 +4,56 @@ import { div } from "gpui-kit";
 
 const U = 4;
 const snap = (v) => Math.round(v / U) * U;
-const r = (x, y, w, h, c) => div().absolute().left(x).top(y).w(w).h(h).bg(c);
+// The room's own colors (walls, floor, furniture, frames) are drawn in a navy slate. tone() moves that family to the
+// hue of the desktop's window color (the layout's background, synced from KDE Plasma) with a touch of the accent,
+// keeping each color's lightness; lights, screens' code, the sky and anything vivid stay as drawn.
+let toneBase = null, toneAcc = null, toneOn = true;
+const toneCache = new Map();
+const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+function hslOf([R, G, B]) {
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return [h * 60, s, l];
+}
+function rgbFrom(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [R, G, B] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [R + m, G + m, B + m];
+}
+const HEX6 = /^#[0-9a-f]{6}/i;
+export function setTone(base, accent) {
+  const b = HEX6.test(base ?? "") ? base.slice(0, 7).toLowerCase() : null, a = HEX6.test(accent ?? "") ? accent.slice(0, 7).toLowerCase() : null;
+  if (b === toneBase && a === toneAcc) return;
+  toneBase = b; toneAcc = a; toneCache.clear();
+}
+export function tone(c) {
+  if (!toneOn || !toneBase || typeof c !== "string" || !HEX6.test(c)) return c;
+  let out = toneCache.get(c);
+  if (out) return out;
+  out = c;
+  const [h, s, l] = hslOf(rgbOf(c));
+  if (h >= 200 && h <= 270 && s >= 0.08 && !(l > 0.45 && s > 0.45)) {
+    const [bh, bs] = hslOf(rgbOf(toneBase));
+    let rgb = rgbFrom(bh, Math.min(1, s * Math.min(1.2, bs / 0.3)), l);
+    if (toneAcc) { const a = rgbOf(toneAcc), k = 0.07 * (1 - Math.abs(2 * l - 1)) * 2; rgb = rgb.map((v, i) => v + (a[i] - v) * Math.min(0.1, k)); }
+    out = "#" + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, "0")).join("") + c.slice(7);
+  }
+  toneCache.set(c, out);
+  return out;
+}
+// The room's surfaces (wall, floor, their lines): toned, and under a light theme lifted to light shades in the same order,
+// so the wall and floor turn light while furniture, the rack and the screens stay dark on them.
+export const lightRoom = () => Boolean(toneBase) && hslOf(rgbOf(toneBase))[2] > 0.5;
+function room(c) {
+  if (!lightRoom()) return tone(c);
+  const [, s, l] = hslOf(rgbOf(c)), [bh, bs] = hslOf(rgbOf(toneBase));
+  let rgb = rgbFrom(bh, Math.min(0.3, Math.max(bs, 0.04) * (0.6 + s)), Math.min(0.94, 0.62 + l * 0.9));
+  if (toneAcc) { const a = rgbOf(toneAcc); rgb = rgb.map((v, i) => v + (a[i] - v) * 0.04); }
+  return "#" + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, "0")).join("") + c.slice(7);
+}
+const r = (x, y, w, h, c) => div().absolute().left(x).top(y).w(w).h(h).bg(tone(c));
 const rnd = (i) => { const v = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
 
 function ellipse(cx, cy, rx, ry, c) {
@@ -188,9 +237,10 @@ export function scene(W, H, opts = {}) {
   const A = /^#[0-9a-f]{6}/i.test(opts.accent ?? "") ? opts.accent.slice(0, 7) : "#89b4fa";
 
   // Back wall: slate, a lighter band, a dark skirting and a dark line under the ceiling.
-  L.push(r(0, 0, W, yH, "#262a42"), r(0, 0, W, 4, "#161827"), r(0, yH - 32, W, 24, "#2c3150"), r(0, yH - 32, W, 4, "#363c5f"), r(0, base, W, 8, "#171a2c"));
+  L.push(r(0, 0, W, yH, room("#262a42")), r(0, 0, W, 4, room("#161827")), r(0, yH - 32, W, 24, room("#2c3150")), r(0, yH - 32, W, 4, room("#363c5f")), r(0, base, W, 8, room("#171a2c")));
   L.push(r(0, yH - 28, W, 1, A + "4d")); // a thin accent trim along the wall band
 
+  toneOn = false; // outside the windows nothing is tinted
   // Windows onto the city: the sky of the hour, stars at night, the sun or the moon crossing from the left window to the right.
   for (const wn of wins) {
     L.push(r(wn.x - 4, wn.y - 4, wn.w + 8, wn.h + 8, "#0c0e1c"), r(wn.x, wn.y, wn.w, wn.h, P.sky));
@@ -230,6 +280,7 @@ export function scene(W, H, opts = {}) {
     L.push(r(wn.x + wn.w / 2 - 2, wn.y, 4, wn.h, "#0c0e1c"), r(wn.x, wn.y + wn.h / 2 - 2, wn.w, 4, "#0c0e1c"), r(wn.x - 8, wn.y + wn.h + 4, wn.w + 16, 5, "#7e86ad"));
   }
 
+  toneOn = true;
   // The clock between the windows shows the time: an hour and a minute hand drawn in 2px steps.
   const hand = (len, ang, c, t) => {
     const o = [];
@@ -301,9 +352,9 @@ export function scene(W, H, opts = {}) {
   L.push(...ledWall(Lo.rackX, Lo.rackW, base, Boolean(opts.music), Math.max(0, opts.load ?? 0), A));
 
   // Tiled floor: a dark base with a grid of 24px tiles, and a pool of window light under each window.
-  L.push(r(0, yH, W, H - yH, "#242843"));
-  for (let x = 0; x < W; x += 24) L.push(r(x, yH, 2, H - yH, "#1c1f36"));
-  for (let y = yH + 4; y < H; y += 24) L.push(r(0, y, W, 2, "#1c1f36"));
+  L.push(r(0, yH, W, H - yH, room("#242843")));
+  for (let x = 0; x < W; x += 24) L.push(r(x, yH, 2, H - yH, room("#1c1f36")));
+  for (let y = yH + 4; y < H; y += 24) L.push(r(0, y, W, 2, room("#1c1f36")));
   for (const wn of wins) for (let i = 0; i < 9; i++) L.push(r(wn.x + i * 6, yH + 8 + i * 8, Math.round(wn.w * 0.85), 8, P.pool));
   // A rug in the accent color under the desks: a faint fill, a border and an inner stripe.
   {
@@ -313,7 +364,7 @@ export function scene(W, H, opts = {}) {
       r(rx, ry, rw, 2, A + "30"), r(rx, ry + rh - 2, rw, 2, A + "30"), r(rx, ry, 2, rh, A + "30"), r(rx + rw - 2, ry, 2, rh, A + "30"),
       r(rx + 6, ry + 6, rw - 12, 1, A + "1a"), r(rx + 6, ry + rh - 7, rw - 12, 1, A + "1a"), r(rx + 6, ry + 6, 1, rh - 12, A + "1a"), r(rx + rw - 7, ry + 6, 1, rh - 12, A + "1a"));
   }
-  L.push(r(0, yH, 4, H - yH, "#0d0f1a"), r(W - 4, yH, 4, H - yH, "#0d0f1a"), r(0, H - 4, W, 4, "#0d0f1a"));
+  L.push(r(0, yH, 4, H - yH, room("#0d0f1a")), r(W - 4, yH, 4, H - yH, room("#0d0f1a")), r(0, H - 4, W, 4, room("#0d0f1a")));
 
   return div().absolute().left(0).top(0).w(W).h(H).overflow_hidden().children(L);
 }

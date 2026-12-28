@@ -6,7 +6,7 @@ import { v_flex, h_flex, InputState, Input, TextView } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, settings, openOverlay, closeOverlay, props, window, layout, appHome, exec, readTextFile, writeTextFile, nextCommand, hc, knownAgents, checking } from "herdr";
 import { figureFor, load } from "./figures.js";
 import { agentOf, speciesOf, duckWidth, duckMood, mood, DUCK_CENTER, IDLE_SNOOZE, IDLE_URGE } from "./duck.js";
-import { scene, sceneLayout, yHorizon } from "./scene.js";
+import { scene, sceneLayout, yHorizon, setTone, tone, lightRoom } from "./scene.js";
 import { Editor } from "./editor.js";
 import { snapshot, clashes, hire, agentTaskArgv } from "./crew.js";
 // This mod is a dark room whatever the theme shows: under a light theme (dark text) it keeps
@@ -554,7 +554,7 @@ export default class Agents extends View {
     return div()
       .relative()
       .w(200)
-      .children(box("#45475a", "#181825", "#11111b"))
+      .children(box(tone("#45475a"), tone("#181825"), tone("#11111b")))
       .child(
         v_flex()
           .relative()
@@ -567,7 +567,7 @@ export default class Agents extends View {
               .pt(2)
               .pb(4)
               .border_b(1)
-              .border_color("#313244")
+              .border_color(tone("#313244"))
               .justify_between()
               .items_center()
               .child(div().font_bold().text_size(10).text_color(t.dim).child("SORT AGENTS"))
@@ -579,7 +579,7 @@ export default class Agents extends View {
                   .items_center()
                   .justify_center()
                   .cursor_pointer()
-                  .children(box("#45475a", "#313244", "#11111b"))
+                  .children(box(tone("#45475a"), tone("#313244"), tone("#11111b")))
                   .hover((s) => s.text_color("#ffffff"))
                   .on_click(() => closeOverlay(props().overlay))
                   .child(div().font_family("JetBrains Mono").text_size(8.5).font_bold().text_color("#a6adc8").child("ESC"))
@@ -599,7 +599,7 @@ export default class Agents extends View {
                     .items_center()
                     .cursor_pointer()
                     .text_color(t.foreground)
-                    .hover((el) => el.bg("#313244"))
+                    .hover((el) => el.bg(tone("#313244")))
                     .on_click(() => {
                       setShared("agents.sort", s.id);
                       closeOverlay(props().overlay);
@@ -644,7 +644,7 @@ export default class Agents extends View {
       .relative()
       .w(340)
       .h(h)
-      .children(box("#45475a", "#181825", "#11111b"))
+      .children(box(tone("#45475a"), tone("#181825"), tone("#11111b")))
       .child(
         v_flex()
           .relative()
@@ -658,7 +658,7 @@ export default class Agents extends View {
               .px(6)
               .pb(4)
               .border_b(1)
-              .border_color("#313244")
+              .border_color(tone("#313244"))
               .items_center()
               .justify_between()
               .child(
@@ -674,7 +674,7 @@ export default class Agents extends View {
                   .items_center()
                   .justify_center()
                   .cursor_pointer()
-                  .children(box("#45475a", "#313244", "#11111b"))
+                  .children(box(tone("#45475a"), tone("#313244"), tone("#11111b")))
                   .hover((s) => s.text_color("#ffffff"))
                   .on_click(() => closeOverlay(props()?.overlay))
                   .child(div().text_size(9).font_bold().text_color("#a6adc8").child("ESC"))
@@ -699,8 +699,8 @@ export default class Agents extends View {
                   .gap(8)
                   .items_center()
                   .cursor_pointer()
-                  .children(box("#313244", "#1e1e2e", "#11111b"))
-                  .hover((s) => s.bg("#313244"))
+                  .children(box(tone("#313244"), tone("#1e1e2e"), tone("#11111b")))
+                  .hover((s) => s.bg(tone("#313244")))
                   .on_click(() => {
                     run("pane.focus", { pane: a.pane });
                     closeOverlay(props()?.overlay);
@@ -1016,7 +1016,7 @@ export default class Agents extends View {
         const seg = div().absolute().left(B.x + 3 + i * 4).top(B.y + 4).w(3).h(B.h - 8).bg(lit ? fc : "#2a2e48");
         return lit && fuel.q <= 10 ? seg.loop("opacity", { from: 0.3, to: 1, period: 700, easing: "ease-in-out" }) : seg;
       }),
-      div().absolute().left(B.x + gw + 1).top(B.y + 3).w(1).h(B.h - 6).bg("#2e3250"),
+      div().absolute().left(B.x + gw + 1).top(B.y + 3).w(1).h(B.h - 6).bg(tone("#2e3250")),
     ] : [];
     const fuelTip = (d.fuel ?? []).map((f) => `${f.who} ${f.q}% left${f.reset ? ` (resets ${new Date(f.reset).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})` : ""}`).join(" · ");
     const tip = [...panels.map((p) => p.charAt(0) + p.slice(1).toLowerCase()), fuelTip ? `Usage window: ${fuelTip}` : null].filter(Boolean).join("\n");
@@ -1029,8 +1029,8 @@ export default class Agents extends View {
       .children(gauge)
       .child(shown)
       .children([4, 8, 12].map((y) => div().absolute().left(B.x + 1).top(B.y + y).w(B.w - 2).h(1).bg("#00000033")))
-      .child(div().absolute().left(B.x + 1).top(B.y - 5).w(2).h(2).bg("#6b7194"))
-      .child(div().absolute().left(B.x + B.w - 3).top(B.y - 5).w(2).h(2).bg("#6b7194"));
+      .child(div().absolute().left(B.x + 1).top(B.y - 5).w(2).h(2).bg(tone("#6b7194")))
+      .child(div().absolute().left(B.x + B.w - 3).top(B.y - 5).w(2).h(2).bg(tone("#6b7194")));
     const openToday = () => openOverlay({ mod: "hardr-agents", kind: "popup", frame: "none", width: 300, height: 214, props: { today: true } });
     return spot("wall-board", B.x - 2, B.y - 6, B.w + 4, B.h + 8, tip, () => (needs ? this.openNeedsYou() : openToday()))
       .child(board.left(-(B.x - 2)).top(-(B.y - 6)));
@@ -1055,7 +1055,7 @@ export default class Agents extends View {
       .relative()
       .w(340)
       .h(h)
-      .children(box("#45475a", "#181825", "#11111b"))
+      .children(box(tone("#45475a"), tone("#181825"), tone("#11111b")))
       .child(
         v_flex()
           .relative()
@@ -1069,7 +1069,7 @@ export default class Agents extends View {
               .px(6)
               .pb(4)
               .border_b(1)
-              .border_color("#313244")
+              .border_color(tone("#313244"))
               .items_center()
               .justify_between()
               .child(
@@ -1085,7 +1085,7 @@ export default class Agents extends View {
                   .items_center()
                   .justify_center()
                   .cursor_pointer()
-                  .children(box("#45475a", "#313244", "#11111b"))
+                  .children(box(tone("#45475a"), tone("#313244"), tone("#11111b")))
                   .hover((s) => s.text_color("#ffffff"))
                   .on_click(() => closeOverlay(props()?.overlay))
                   .child(div().text_size(9).font_bold().text_color("#a6adc8").child("ESC"))
@@ -1101,8 +1101,8 @@ export default class Agents extends View {
               .children(rows.map(({ a, x }) => {
                 const parts = [x.interns.length ? plural(x.interns.length, "sub-agent") : null, x.jobs ? `${plural(x.jobs, "shell job")}${x.long ? ` (${x.long} over a minute)` : ""}` : null].filter(Boolean).join(" · ");
                 return h_flex().id(`wl-${a.address}`).relative().h(52).px(6).gap(8).items_center().cursor_pointer()
-                  .children(box("#313244", "#1e1e2e", "#11111b"))
-                  .hover((st) => st.bg("#313244"))
+                  .children(box(tone("#313244"), tone("#1e1e2e"), tone("#11111b")))
+                  .hover((st) => st.bg(tone("#313244")))
                   .on_click(() => { run("agent.focus", { terminal: a.address }); closeOverlay(props().overlay); })
                   .child(div().flex_none().child(figureFor(a.space_name, a.status, 34, 0, speciesOf(progOf(a)))))
                   .child(v_flex().flex_1().min_w(0).gap(1)
@@ -1129,7 +1129,7 @@ export default class Agents extends View {
     return div()
       .relative()
       .w(300)
-      .children(box("#45475a", "#181825", "#11111b"))
+      .children(box(tone("#45475a"), tone("#181825"), tone("#11111b")))
       .child(
         v_flex()
           .relative()
@@ -1142,7 +1142,7 @@ export default class Agents extends View {
               .px(6)
               .pb(4)
               .border_b(1)
-              .border_color("#313244")
+              .border_color(tone("#313244"))
               .items_center()
               .justify_between()
               .child(
@@ -1158,7 +1158,7 @@ export default class Agents extends View {
                   .items_center()
                   .justify_center()
                   .cursor_pointer()
-                  .children(box("#45475a", "#313244", "#11111b"))
+                  .children(box(tone("#45475a"), tone("#313244"), tone("#11111b")))
                   .hover((s) => s.text_color("#ffffff"))
                   .on_click(() => closeOverlay(props()?.overlay))
                   .child(div().text_size(9).font_bold().text_color("#a6adc8").child("ESC"))
@@ -1510,6 +1510,7 @@ export default class Agents extends View {
   }
 
   render(cx) {
+    setTone(theme()?.background, theme()?.accent);
     const t = darkRoom(theme());
     if (props()?.sortMenu) return this.sortMenu(t);
     if (props()?.needsYou) return this.needsYou(t);
@@ -1870,30 +1871,30 @@ export default class Agents extends View {
       const seat = div().relative().w(petW).h(PET + kk(28))
         // Office chair seen from behind: a tall rounded back with a headrest, a lighter cushion with a centre seam,
         // two rounded armrests, then a pole and a star base with wheels under the desk.
-        .child(div().absolute().left(ctr - petW * 0.4 - kk(2)).top(-kk(12)).w(petW * 0.8 + kk(4)).h(PET * 0.9 + kk(2)).rounded_t(11).bg("#1c1e2c"))
-        .child(div().absolute().left(ctr - kk(15)).top(-kk(17)).w(kk(30)).h(kk(11)).rounded_t(6).bg("#1c1e2c"))
-        .child(div().absolute().left(ctr - kk(13)).top(-kk(15)).w(kk(26)).h(kk(9)).rounded_t(5).bg("#4d5273"))
-        .child(div().absolute().left(ctr - petW * 0.4).top(-kk(10)).w(petW * 0.8).h(PET * 0.9).rounded_t(9).bg("#3c4054"))
-        .child(div().absolute().left(ctr - petW * 0.4 + kk(5)).top(-kk(1)).w(petW * 0.8 - kk(10)).h(PET * 0.9 - kk(12)).rounded_t(6).bg("#474c66"))
-        .child(div().absolute().left(ctr - kk(1)).top(kk(0)).w(kk(2)).h(PET * 0.9 - kk(13)).bg("#363a4f"))
-        .child(div().absolute().left(ctr - petW * 0.4 + kk(7)).top(-kk(8)).w(petW * 0.8 - kk(14)).h(kk(3)).rounded(2).bg("#60668a"))
-        .child(div().absolute().left(ctr - petW * 0.4 - kk(9)).top(PET * 0.34).w(kk(11)).h(kk(19)).rounded(4).bg("#1c1e2c"))
-        .child(div().absolute().left(ctr - petW * 0.4 - kk(7)).top(PET * 0.34 + kk(2)).w(kk(8)).h(kk(16)).rounded(3).bg("#32364b"))
-        .child(div().absolute().left(ctr - petW * 0.4 - kk(6)).top(PET * 0.34 + kk(3)).w(kk(6)).h(kk(3)).rounded(1).bg("#585e82"))
-        .child(div().absolute().left(ctr + petW * 0.4 - kk(2)).top(PET * 0.34).w(kk(11)).h(kk(19)).rounded(4).bg("#1c1e2c"))
-        .child(div().absolute().left(ctr + petW * 0.4 - kk(1)).top(PET * 0.34 + kk(2)).w(kk(8)).h(kk(16)).rounded(3).bg("#32364b"))
-        .child(div().absolute().left(ctr + petW * 0.4).top(PET * 0.34 + kk(3)).w(kk(6)).h(kk(3)).rounded(1).bg("#585e82"))
-        .child(div().absolute().left(ctr - kk(2)).top(PET * 0.84 + kk(8)).w(kk(4)).h(kk(10)).bg("#2b2f45"))
-        .child(div().absolute().left(ctr - kk(15)).top(PET * 0.84 + kk(18)).w(kk(30)).h(kk(4)).bg("#2b2f45"))
-        .child(div().absolute().left(ctr - kk(17)).top(PET * 0.84 + kk(22)).w(kk(5)).h(kk(4)).bg("#14172a"))
-        .child(div().absolute().left(ctr + kk(12)).top(PET * 0.84 + kk(22)).w(kk(5)).h(kk(4)).bg("#14172a"))
+        .child(div().absolute().left(ctr - petW * 0.4 - kk(2)).top(-kk(12)).w(petW * 0.8 + kk(4)).h(PET * 0.9 + kk(2)).rounded_t(11).bg(tone("#1c1e2c")))
+        .child(div().absolute().left(ctr - kk(15)).top(-kk(17)).w(kk(30)).h(kk(11)).rounded_t(6).bg(tone("#1c1e2c")))
+        .child(div().absolute().left(ctr - kk(13)).top(-kk(15)).w(kk(26)).h(kk(9)).rounded_t(5).bg(tone("#4d5273")))
+        .child(div().absolute().left(ctr - petW * 0.4).top(-kk(10)).w(petW * 0.8).h(PET * 0.9).rounded_t(9).bg(tone("#3c4054")))
+        .child(div().absolute().left(ctr - petW * 0.4 + kk(5)).top(-kk(1)).w(petW * 0.8 - kk(10)).h(PET * 0.9 - kk(12)).rounded_t(6).bg(tone("#474c66")))
+        .child(div().absolute().left(ctr - kk(1)).top(kk(0)).w(kk(2)).h(PET * 0.9 - kk(13)).bg(tone("#363a4f")))
+        .child(div().absolute().left(ctr - petW * 0.4 + kk(7)).top(-kk(8)).w(petW * 0.8 - kk(14)).h(kk(3)).rounded(2).bg(tone("#60668a")))
+        .child(div().absolute().left(ctr - petW * 0.4 - kk(9)).top(PET * 0.34).w(kk(11)).h(kk(19)).rounded(4).bg(tone("#1c1e2c")))
+        .child(div().absolute().left(ctr - petW * 0.4 - kk(7)).top(PET * 0.34 + kk(2)).w(kk(8)).h(kk(16)).rounded(3).bg(tone("#32364b")))
+        .child(div().absolute().left(ctr - petW * 0.4 - kk(6)).top(PET * 0.34 + kk(3)).w(kk(6)).h(kk(3)).rounded(1).bg(tone("#585e82")))
+        .child(div().absolute().left(ctr + petW * 0.4 - kk(2)).top(PET * 0.34).w(kk(11)).h(kk(19)).rounded(4).bg(tone("#1c1e2c")))
+        .child(div().absolute().left(ctr + petW * 0.4 - kk(1)).top(PET * 0.34 + kk(2)).w(kk(8)).h(kk(16)).rounded(3).bg(tone("#32364b")))
+        .child(div().absolute().left(ctr + petW * 0.4).top(PET * 0.34 + kk(3)).w(kk(6)).h(kk(3)).rounded(1).bg(tone("#585e82")))
+        .child(div().absolute().left(ctr - kk(2)).top(PET * 0.84 + kk(8)).w(kk(4)).h(kk(10)).bg(tone("#2b2f45")))
+        .child(div().absolute().left(ctr - kk(15)).top(PET * 0.84 + kk(18)).w(kk(30)).h(kk(4)).bg(tone("#2b2f45")))
+        .child(div().absolute().left(ctr - kk(17)).top(PET * 0.84 + kk(22)).w(kk(5)).h(kk(4)).bg(tone("#14172a")))
+        .child(div().absolute().left(ctr + kk(12)).top(PET * 0.84 + kk(22)).w(kk(5)).h(kk(4)).bg(tone("#14172a")))
         // Cubicle panels on both sides of the desk.
-        .child(div().absolute().left(-kk(9)).top(PET * 0.34).w(kk(5)).h(PET * 0.62).bg("#8b92b4"))
-        .child(div().absolute().left(-kk(9)).top(PET * 0.34).w(kk(2)).h(PET * 0.62).bg("#aab1d2"))
-        .child(div().absolute().left(petW + kk(4)).top(PET * 0.34).w(kk(5)).h(PET * 0.62).bg("#8b92b4"))
-        .child(div().absolute().left(petW + kk(7)).top(PET * 0.34).w(kk(2)).h(PET * 0.62).bg("#6f7698"))
+        .child(div().absolute().left(-kk(9)).top(PET * 0.34).w(kk(5)).h(PET * 0.62).bg(tone("#8b92b4")))
+        .child(div().absolute().left(-kk(9)).top(PET * 0.34).w(kk(2)).h(PET * 0.62).bg(tone("#aab1d2")))
+        .child(div().absolute().left(petW + kk(4)).top(PET * 0.34).w(kk(5)).h(PET * 0.62).bg(tone("#8b92b4")))
+        .child(div().absolute().left(petW + kk(7)).top(PET * 0.34).w(kk(2)).h(PET * 0.62).bg(tone("#6f7698")))
         .when(Boolean(cl), (el) => el.child(div().absolute().left(petW - kk(8)).top(-kk(26)).w(kk(12)).h(kk(18))
-          .children([[6, 0, 6, 4], [3, 4, 6, 4], [0, 8, 10, 4], [4, 12, 5, 4], [2, 16, 4, 2]].map(([x, y, w, h]) => div().absolute().left(kk(x)).top(kk(y)).w(kk(w)).h(kk(h)).bg(cl.kind === "file" ? "#ff5370" : "#f9b84a")))
+          .children([[6, 0, 6, 4], [3, 4, 6, 4], [0, 8, 10, 4], [4, 12, 5, 4], [2, 16, 4, 2]].map(([x, y, w, h]) => div().absolute().left(kk(x)).top(kk(y)).w(kk(w)).h(kk(h)).bg(cl.kind === "file" ? tone("#ff5370") : tone("#f9b84a"))))
           .loop("opacity", { from: 0.25, to: 1, period: 520, easing: "ease-in-out" })))
         .child(div().id(`walker-${a.address}`).absolute()
           .left(away ? dx : 0).top(away ? dy : 0)
@@ -1901,22 +1902,22 @@ export default class Agents extends View {
           .when(this.drag?.addr !== a.address, (el) => el.transition("left", 800).transition("top", 800))
           .child(figureFor(a.space_name, isNudged ? "done" : a.status, PET, unseen, speciesOf(progOf(a)), pace)))
         // Shipped: pixel confetti rains over the desk until someone looks at it.
-        .when(a.status === "done", (el) => el.children([["#f9e2af", 0.10, 900], ["#f38ba8", 0.22, 1300], ["#a6e3a1", 0.34, 1000], ["#89b4fa", 0.46, 1500], ["#cba6f7", 0.58, 1100], ["#fab387", 0.70, 1400], ["#94e2d5", 0.82, 950]]
+        .when(a.status === "done", (el) => el.children([[tone("#f9e2af"), 0.10, 900], [tone("#f38ba8"), 0.22, 1300], [tone("#a6e3a1"), 0.34, 1000], [tone("#89b4fa"), 0.46, 1500], [tone("#cba6f7"), 0.58, 1100], [tone("#fab387"), 0.70, 1400], [tone("#94e2d5"), 0.82, 950]]
           .map(([c, fx0, p], j) => div().absolute().left(petW * fx0).top(-20).w(4).h(4).bg(c).loop("top", { from: -22 - (j % 3) * 6, to: PET * 0.55, period: p, easing: "linear" }))))
         // A steel-grey desk with a front panel, and a mouse on top.
-        .child(div().absolute().left(-kk(6)).top(PET * 0.84).w(petW + kk(12)).h(kk(9)).bg("#646a8c"))
-        .child(div().absolute().left(-kk(6)).top(PET * 0.84).w(petW + kk(12)).h(kk(3)).bg("#7a81a6"))
-        .child(div().absolute().left(-kk(6)).top(PET * 0.84 + kk(9)).w(petW + kk(12)).h(kk(3)).bg("#454a68"))
-        .child(div().absolute().left(-kk(3)).top(PET * 0.84 + kk(12)).w(petW + kk(6)).h(kk(10)).bg("#3b3f5a"))
-        .child(div().absolute().left(ctr - kk(8)).top(PET * 0.84 + kk(15)).w(kk(16)).h(kk(3)).bg("#262a40"))
-        .child(div().absolute().left(petW - kk(6)).top(PET * 0.84 - kk(4)).w(kk(7)).h(kk(4)).rounded(2).bg("#c9cee6"))
+        .child(div().absolute().left(-kk(6)).top(PET * 0.84).w(petW + kk(12)).h(kk(9)).bg(tone("#646a8c")))
+        .child(div().absolute().left(-kk(6)).top(PET * 0.84).w(petW + kk(12)).h(kk(3)).bg(tone("#7a81a6")))
+        .child(div().absolute().left(-kk(6)).top(PET * 0.84 + kk(9)).w(petW + kk(12)).h(kk(3)).bg(tone("#454a68")))
+        .child(div().absolute().left(-kk(3)).top(PET * 0.84 + kk(12)).w(petW + kk(6)).h(kk(10)).bg(tone("#3b3f5a")))
+        .child(div().absolute().left(ctr - kk(8)).top(PET * 0.84 + kk(15)).w(kk(16)).h(kk(3)).bg(tone("#262a40")))
+        .child(div().absolute().left(petW - kk(6)).top(PET * 0.84 - kk(4)).w(kk(7)).h(kk(4)).rounded(2).bg(tone("#c9cee6")))
         // A server rack on the right cubicle panel: one blinking LED per shell job, amber once it has run over a minute.
         .when(act.jobs > 0, (el) => {
           const rackTop = PET * 0.3, rackH = PET * 0.66, fit = Math.max(1, Math.floor((rackH - kk(4)) / kk(5)));
           const leds = Array.from({ length: Math.min(act.jobs, fit) }, (_, i) => div().absolute().left(kk(2)).top(kk(3) + i * kk(5)).w(kk(5)).h(Math.max(2, kk(3))).rounded(1)
-            .bg(i < act.long ? "#f9b84a" : "#a6e3a1").loop("opacity", { from: 0.3, to: 1, period: 360 + ((i * 137) % 420), easing: "linear" }));
-          return el.child(div().absolute().left(petW + kk(2)).top(rackTop).w(kk(9)).h(rackH).rounded(2).bg("#161827").border_1().border_color("#2e3250")
-            .child(div().absolute().left(kk(2)).top(rackH - kk(4)).w(kk(5)).h(kk(1)).bg("#2e3250"))
+            .bg(i < act.long ? tone("#f9b84a") : tone("#a6e3a1")).loop("opacity", { from: 0.3, to: 1, period: 360 + ((i * 137) % 420), easing: "linear" }));
+          return el.child(div().absolute().left(petW + kk(2)).top(rackTop).w(kk(9)).h(rackH).rounded(2).bg(tone("#161827")).border_1().border_color(tone("#2e3250"))
+            .child(div().absolute().left(kk(2)).top(rackH - kk(4)).w(kk(5)).h(kk(1)).bg(tone("#2e3250")))
             .children(leds));
         })
         // Runners: a little helper bot per running shell job (three at most, then "+N"), pacing the floor between the desk and
@@ -1927,22 +1928,22 @@ export default class Agents extends View {
           const rh = ru(13), floor = PET * 0.84 + kk(22) - rh + kk(13), shown = Math.min(act.jobs, 3), extra = act.jobs - shown;
           const x0 = ctr - ru(4), x1 = petW + kk(4);
           const bot = (i) => {
-            const c = i < act.long ? "#f9b84a" : "#a6e3a1", leg = 150 + i * 30;
+            const c = i < act.long ? tone("#f9b84a") : tone("#a6e3a1"), leg = 150 + i * 30;
             // Paced by an offset from x0, not absolute positions: Herdr doesn't scale loop values by the zoom.
             return div().absolute().left(x0).top(floor + (i % 2) * ru(2)).w(x1 - x0 + ru(9)).h(rh)
               .child(div().absolute().top(0).left(0).w(ru(9)).h(rh).loop("left", { from: i % 2 ? x1 - x0 : 0, to: i % 2 ? 0 : x1 - x0, period: 1700 + i * 600, easing: "ease-in-out" })
               .child(div().absolute().left(0).top(0).w(ru(9)).h(rh).loop("top", { from: 0, to: -ru(2), period: 320 + i * 40, easing: "ease-out" })
                 .child(div().absolute().left(ru(1)).top(0).w(ru(7)).h(ru(6)).rounded(2).bg(c))
-                .child(div().absolute().left(ru(2)).top(ru(2)).w(ru(5)).h(ru(2)).bg("#1e2030")
+                .child(div().absolute().left(ru(2)).top(ru(2)).w(ru(5)).h(ru(2)).bg(tone("#1e2030"))
                   .child(div().absolute().left(ru(1)).top(0).w(ru(1)).h(ru(2)).bg(c).loop("left", { from: 0, to: ru(3), period: 900, easing: "linear" })))
-                .child(div().absolute().left(ru(2)).top(ru(6)).w(ru(5)).h(ru(4)).bg("#585e82"))
-                .child(div().absolute().left(ru(4)).top(ru(5)).w(ru(5)).h(ru(4)).rounded(1).bg("#e9d8b4").border_1().border_color("#a8946a"))
-                .child(div().absolute().left(ru(2)).top(ru(10)).w(ru(2)).bg("#2b2f45").loop("height", { from: ru(1), to: ru(3), period: leg, easing: "linear" }))
-                .child(div().absolute().left(ru(5)).top(ru(10)).w(ru(2)).bg("#2b2f45").loop("height", { from: ru(3), to: ru(1), period: leg, easing: "linear" }))));
+                .child(div().absolute().left(ru(2)).top(ru(6)).w(ru(5)).h(ru(4)).bg(tone("#585e82")))
+                .child(div().absolute().left(ru(4)).top(ru(5)).w(ru(5)).h(ru(4)).rounded(1).bg(tone("#e9d8b4")).border_1().border_color(tone("#a8946a")))
+                .child(div().absolute().left(ru(2)).top(ru(10)).w(ru(2)).bg(tone("#2b2f45")).loop("height", { from: ru(1), to: ru(3), period: leg, easing: "linear" }))
+                .child(div().absolute().left(ru(5)).top(ru(10)).w(ru(2)).bg(tone("#2b2f45")).loop("height", { from: ru(3), to: ru(1), period: leg, easing: "linear" }))));
           };
           return el.children(Array.from({ length: shown }, (_, i) => bot(i)))
             .when(extra > 0, (e2) => e2.child(div().absolute().left(x1 + ru(4)).top(floor + ru(3)).px(2).rounded(3)
-              .bg("#0f111acc").text_size(Math.max(8, kk(9))).text_color("#cdd6f4").child(`+${extra}`)));
+              .bg(tone("#0f111acc")).text_size(Math.max(8, kk(9))).text_color("#cdd6f4").child(`+${extra}`)));
         })
         // Interns in front of the desk, one tiny pet per running sub-agent (three at most, then "+N").
         .when(act.interns.length > 0, (el) => {
@@ -1951,7 +1952,7 @@ export default class Agents extends View {
           return el
             .children(shown.map((it, j) => div().absolute().left(kk(2) + j * step).top(top).child(duckMood(mood(it.status, 0), ih, { species: it.species }))))
             .when(extra > 0, (e2) => e2.child(div().absolute().left(kk(2) + shown.length * step + Math.round(iw * 0.45)).top(top + Math.round(ih * 0.3)).px(3).rounded(3)
-              .bg("#0f111acc").text_size(Math.max(8, kk(9))).text_color("#cdd6f4").child(`+${extra}`)));
+              .bg(tone("#0f111acc")).text_size(Math.max(8, kk(9))).text_color("#cdd6f4").child(`+${extra}`)));
         })
         // Papers pile up on the desk as the agent's context fills: one sheet per 10%, the top ones turn pink past 80%.
         .when(Boolean(ctxPct != null && ctxPct >= 5), (el) => {
@@ -1997,14 +1998,14 @@ export default class Agents extends View {
         .tooltip(`${a.program?.name ?? ""} · ${isUrge ? `idle for ${duration(waited)} · click to focus` : isSnooze ? `snoozing (${duration(waited)}) · click to focus` : a.status} · ${text}${branch ? ` · ${branch}` : ""}${clTip ? ` · ${clTip}` : ""}${ctx ? ` · ${vitalsTip(ctx)}` : ""}${act.interns.length ? ` · ${act.interns.length} sub-agent${act.interns.length > 1 ? "s" : ""}` : ""}${act.jobs ? ` · ${act.jobs} shell job${act.jobs > 1 ? "s" : ""}${act.long ? ` (${act.long} over a minute)` : ""}` : ""} · drag to move`)
         .child(seat)
         .child(div().mt(6).max_w(Math.max(petW + 22, cellW - 4)).px(5).h(15).flex().items_center()
-          .bg(this.hint?.addr === a.address ? "#cba6f7" : cl ? (cl.kind === "file" ? "#ff5370" : "#f9b84a") : a.focused || (q && hitOf(a)) ? "#f9e2af" : hot ? "#f38ba8" : isUrge ? "#fab387" : isSnooze ? "#45475a" : "#0f111acc")
+          .bg(this.hint?.addr === a.address ? "#cba6f7" : cl ? (cl.kind === "file" ? "#ff5370" : "#f9b84a") : a.focused || (q && hitOf(a)) ? "#f9e2af" : hot ? "#f38ba8" : isUrge ? "#fab387" : isSnooze ? tone("#45475a") : tone("#0f111acc"))
           .text_size(10.5).text_color(this.hint?.addr === a.address ? "#1e1233" : cl ? "#2a0f16" : a.focused || (q && hitOf(a)) ? "#2a1a14" : isUrge ? "#1e1e2e" : isSnooze ? "#cdd6f4" : "#ffffff").truncate()
           .child(this.hint?.addr === a.address ? this.hint.text : cl ? clText : `${text}${when && cellW >= 90 ? (isUrge ? ` · idle ${duration(waited)} ⏰` : isSnooze ? ` · zzz ${duration(waited)}` : ` · ${duration(waited)}`) : ""}`))
         .when(Boolean(branch) || Boolean(modelTxt), (el) => el.child(h_flex().mt(2).gap(3).items_center().max_w(Math.max(petW + 22, cellW - 4)).text_size(9.5)
           .when(Boolean(branch), (el) => el
-            .child(div().relative().w(8).h(10).flex_none().children([[0, 0, 2, 2], [0, 8, 2, 2], [5, 2, 2, 2], [0, 2, 1, 6], [1, 4, 5, 1]].map(([x, y, w, h]) => div().absolute().left(x).top(y).w(w).h(h).bg("#89b4fa"))))
-            .child(div().min_w(0).truncate().font_family(monoF).text_color("#89b4fa").child(branch)))
-          .when(Boolean(modelTxt), (el) => el.child(div().min_w(0).truncate().text_color(t.dim).child(branch ? `· ${modelTxt}` : modelTxt)))))
+            .child(div().relative().w(8).h(10).flex_none().children([[0, 0, 2, 2], [0, 8, 2, 2], [5, 2, 2, 2], [0, 2, 1, 6], [1, 4, 5, 1]].map(([x, y, w, h]) => div().absolute().left(x).top(y).w(w).h(h).bg(lightRoom() ? theme().working : "#89b4fa"))))
+            .child(div().min_w(0).truncate().font_family(monoF).text_color(lightRoom() ? theme().working : "#89b4fa").child(branch)))
+          .when(Boolean(modelTxt), (el) => el.child(div().min_w(0).truncate().text_color(lightRoom() ? theme().muted : t.dim).child(branch ? `· ${modelTxt}` : modelTxt)))))
         .when(ctx != null && cellW >= 90, (el) => el.child(div().mt(2).max_w(Math.max(petW + 22, cellW - 4)).child(vitalsBars(t, ctx, `farm-vitals-${a.address}`, Math.max(petW + 22, cellW - 4)))));
     });
     // A dotted line of sparks between two desks that are about to clash.
@@ -2096,17 +2097,17 @@ export default class Agents extends View {
             })
         );
       })
-      .when(list.length === 0 && settledFloor === 0, (el) => el.child(div().absolute().left(12).top(sz.height * 0.5).w(sz.width - 24).px(8).py(6).bg("#0f111acc").border_1().border_color("#313244").text_size(12).text_color("#ffffff").child("No staff on this floor yet. Hire one with the + above, or start an agent in this space.")))
-      .when(list.length === 0 && settledFloor > 0, (el) => el.child(div().absolute().left(12).top(sz.height * 0.5).w(sz.width - 24).px(8).py(6).bg("#0f111acc").border_1().border_color("#313244").text_size(12).text_color("#a6e3a1").child("Everyone shipped has clocked out. Click the ✓ settled chip in the corner to bring them back.")))
-      .when(hidden > 0, (el) => el.child(div().absolute().right(8).top(horizon + 6).px(8).py(3).bg("#11111bdd").border_1().border_color("#45475a").text_size(11).text_color("#cdd6f4").child(`+${hidden} more · narrow the panel to list all`)))
+      .when(list.length === 0 && settledFloor === 0, (el) => el.child(div().absolute().left(12).top(sz.height * 0.5).w(sz.width - 24).px(8).py(6).bg(tone("#0f111acc")).border_1().border_color(tone("#313244")).text_size(12).text_color("#ffffff").child("No staff on this floor yet. Hire one with the + above, or start an agent in this space.")))
+      .when(list.length === 0 && settledFloor > 0, (el) => el.child(div().absolute().left(12).top(sz.height * 0.5).w(sz.width - 24).px(8).py(6).bg(tone("#0f111acc")).border_1().border_color(tone("#313244")).text_size(12).text_color("#a6e3a1").child("Everyone shipped has clocked out. Click the ✓ settled chip in the corner to bring them back.")))
+      .when(hidden > 0, (el) => el.child(div().absolute().right(8).top(horizon + 6).px(8).py(3).bg(tone("#11111bdd")).border_1().border_color(tone("#45475a")).text_size(11).text_color("#cdd6f4").child(`+${hidden} more · narrow the panel to list all`)))
       .children(links)
       .children(this.drag?.moved ? [...pets.filter((_, i) => seated[i].address !== this.drag.addr), ...pets.filter((_, i) => seated[i].address === this.drag.addr)] : pets)
       .when(Boolean(this.notice), (el) => {
-        const box = v_flex().id("oc-notice").absolute().left(8).right(8).top(horizon + 6).px(8).py(6).gap(6).bg("#11111bee").border_1().border_color(ACC(t)).text_size(11).text_color("#cdd6f4")
+        const box = v_flex().id("oc-notice").absolute().left(8).right(8).top(horizon + 6).px(8).py(6).gap(6).bg(tone("#11111bee")).border_1().border_color(ACC(t)).text_size(11).text_color("#cdd6f4")
           .on_mouse_down("left", (_e, cx) => cx.stop_propagation());
         return el.child(box.cursor_pointer().on_click((_e, cx) => { this.notice = null; cx.notify(); }).child(this.notice));
       })
-      .when(settledCount > 0, (el) => el.child(div().id("settled-undo").absolute().right(8).top(this.notice ? horizon + 84 : horizon + 6).px(8).py(3).bg("#11111bdd").border_1().border_color("#45475a").text_size(11).text_color("#a6e3a1").cursor_pointer()
+      .when(settledCount > 0, (el) => el.child(div().id("settled-undo").absolute().right(8).top(this.notice ? horizon + 84 : horizon + 6).px(8).py(3).bg(tone("#11111bdd")).border_1().border_color(tone("#45475a")).text_size(11).text_color("#a6e3a1").cursor_pointer()
         .tooltip("Bring settled staff back on every floor")
         .on_click((_e, cx) => { this.settled.clear(); try { localStorage.removeItem("settled"); } catch { /* storage disabled: next render retries */ } cx.notify(); })
         .child(`✓ ${settledCount} settled`)));
@@ -2132,14 +2133,14 @@ export default class Agents extends View {
       .size_full()
       .min_h(0)
       .pb(cornerGap)
-      .bg(t.chrome)
+      .bg(lightRoom() ? theme().chrome : t.chrome)
       .border_t(1)
-      .border_color(t.border)
+      .border_color(lightRoom() ? theme().border : t.border)
       .text_size(13)
       .when(!collapsed, (el) =>
         el.child(div().px(10).py(10).flex_none().child(
-          div().relative().h(30).w_full().child(div().absolute().left(2).right(2).bottom(-2).h(2).bg("#11111b"))
-            .children(frame("#45475a", "#181825"))
+          div().relative().h(30).w_full().child(div().absolute().left(2).right(2).bottom(-2).h(2).bg(tone("#11111b")))
+            .children(frame(tone("#45475a"), tone("#181825")))
             .child(h_flex().size_full().px(10).gap(8).items_center().justify_between()
               .child(h_flex().min_w(0).gap(7).items_center().child(corgi)
                 .child(div().min_w(0).truncate().font_family(mono).font_bold().text_size(10).text_color(ACC(t)).child("ENGINEERING FLOOR")))
@@ -2148,7 +2149,7 @@ export default class Agents extends View {
                   .tooltip(`${blockedAll.length} ${blockedAll.length === 1 ? "agent needs" : "agents need"} you · open the list`)
                   .on_click(() => this.openNeedsYou())
                   .children([[6, 0, 2, 1], [4, 1, 6, 1], [3, 2, 8, 1], [2, 3, 10, 7], [1, 10, 12, 2], [0, 12, 14, 1], [5, 13, 4, 1], [6, 14, 2, 1]].map(([x, y, w, h]) => div().absolute().left(x).top(y).w(w).h(h).bg("#f9e2af")))
-                  .child(div().absolute().right(-5).top(-5).min_w(10).h(10).px(2).border_1().border_color("#11111b").bg("#f38ba8").flex().items_center().justify_center().text_size(7.5).font_bold().text_color("#11111b").child(String(blockedAll.length)))))
+                  .child(div().absolute().right(-5).top(-5).min_w(10).h(10).px(2).border_1().border_color(tone("#11111b")).bg("#f38ba8").flex().items_center().justify_center().text_size(7.5).font_bold().text_color("#11111b").child(String(blockedAll.length)))))
                 .when(Boolean(this.fileError), (el) => el.child(div().id("ag-file-error").text_size(11).font_bold().text_color(t.blocked)
                   .tooltip(`${this.fileError}. Using the last good figures.`).child("!")))
                 .child(div().id("ag-hire").relative().w(14).h(14).flex_none().cursor_pointer()
@@ -2176,20 +2177,20 @@ export default class Agents extends View {
       )
       .when(!collapsed && this.hiring.open, (el) => {
         const h = this.hiring;
-        const box = (state) => div().w_full().h(26).px(8).flex().items_center().bg("#181825").border_1().border_color("#45475a")
+        const box = (state) => div().w_full().h(26).px(8).flex().items_center().bg(tone("#181825")).border_1().border_color(tone("#45475a"))
           .child(Input.new(state).h_full().w_full().text_size(11.5).font_family(mono).text_color(t.foreground));
         const btn = (id, text, fill, ink, act) => div().id(id).px(10).h(24).flex().items_center().cursor_pointer().bg(fill).text_size(10.5).font_family(mono).font_bold().text_color(ink).on_click(act).child(text);
-        return el.child(div().relative().mx(10).mt(8).flex_none().children(frame(ACC(t), "#11111b"))
+        return el.child(div().relative().mx(10).mt(8).flex_none().children(frame(ACC(t), tone("#11111b")))
           .child(v_flex().px(12).py(10).gap(6)
             .child(div().font_family(mono).font_bold().text_size(10).text_color(ACC(t)).child("HIRE STAFF · NEW WORKTREE"))
             .child(box(this.ticketInput))
             .child(box(this.repoInput))
             .child(h_flex().gap(4).flex_wrap().children(["claude", "codex", "opencode", "agy", "hermes"].map((pg) => div().id(`hire-${pg}`).px(8).h(22).flex().items_center().cursor_pointer().border_1()
-              .border_color(h.program === pg ? ACC(t) : "#45475a").bg(h.program === pg ? ACC(t) + "22" : "#181825").text_size(10.5).font_family(mono).text_color(h.program === pg ? ACC(t) : "#a6adc8")
+              .border_color(h.program === pg ? ACC(t) : tone("#45475a")).bg(h.program === pg ? ACC(t) + "22" : tone("#181825")).text_size(10.5).font_family(mono).text_color(h.program === pg ? ACC(t) : "#a6adc8")
               .on_click((_e, cx) => { h.program = pg; cx.notify(); }).child(pg))))
             .when(Boolean(h.error), (e2) => e2.child(div().text_size(10.5).text_color("#ff5370").child(h.error)))
-            .child(h_flex().gap(6).child(btn("hire-go", h.busy ? "Creating..." : "Hire", ACC(t), "#11111b", (_e, cx) => this.doHire(cx)))
-              .child(btn("hire-cancel", "Cancel", "#313244", "#cdd6f4", (_e, cx) => this.openHire(cx))))));
+            .child(h_flex().gap(6).child(btn("hire-go", h.busy ? "Creating..." : "Hire", ACC(t), tone("#11111b"), (_e, cx) => this.doHire(cx)))
+              .child(btn("hire-cancel", "Cancel", tone("#313244"), "#cdd6f4", (_e, cx) => this.openHire(cx))))));
       })
       // Local edit: no "Find staff" box; the top bar's search icon is the one search.
       .child(collapsed ? v_flex().id("ag-list").flex_1().min_h(0).px(0).overflow_y_scrollbar().mode("always").children(rows) : farm)
